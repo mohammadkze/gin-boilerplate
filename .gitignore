@@ -14,4 +14,6 @@
 cert/
 
 # BUILD #
-./gin-boilerplate
+./gin-boilerplateitor/IDE
+# .idea/
+# .vscode/
