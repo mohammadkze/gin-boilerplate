@@ -13,11 +13,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Massad/gin-boilerplate/controllers"
-	"github.com/Massad/gin-boilerplate/db"
-	"github.com/Massad/gin-boilerplate/forms"
-	"github.com/Massad/gin-boilerplate/invoice"
-	"github.com/Massad/gin-boilerplate/middleware"
+	"github.com/mohammadkze/gin-boilerplate/controllers"
+	"github.com/mohammadkze/gin-boilerplate/db"
+	"github.com/mohammadkze/gin-boilerplate/forms"
+	"github.com/mohammadkze/gin-boilerplate/middleware"
 	"github.com/joho/godotenv"
 
 	"github.com/gin-gonic/gin"
@@ -54,12 +53,6 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/article/:id", middleware.TokenAuth(), article.One)
 		v1.PUT("/article/:id", middleware.TokenAuth(), article.Update)
 		v1.DELETE("/article/:id", middleware.TokenAuth(), article.Delete)
-
-		/*** START Invoice ***/
-		inv := new(invoice.InvoiceController)
-
-		v1.GET("/invoice", inv.Preview)
-		v1.GET("/invoice/download", inv.Download)
 	}
 
 	r.LoadHTMLGlob("../public/html/*")

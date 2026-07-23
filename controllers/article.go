@@ -3,8 +3,8 @@ package controllers
 import (
 	"strconv"
 
-	"github.com/Massad/gin-boilerplate/forms"
-	"github.com/Massad/gin-boilerplate/models"
+	"github.com/mohammadkze/gin-boilerplate/forms"
+	"github.com/mohammadkze/gin-boilerplate/models"
 
 	"net/http"
 

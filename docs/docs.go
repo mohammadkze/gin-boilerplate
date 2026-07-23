@@ -18,7 +18,7 @@ const docTemplate = `{
         },
         "license": {
             "name": "MIT License",
-            "url": "https://github.com/Massad/gin-boilerplate/blob/master/LICENSE"
+            "url": "https://github.com/mohammadkze/gin-boilerplate/blob/master/LICENSE"
         },
         "version": "{{.Version}}"
     },

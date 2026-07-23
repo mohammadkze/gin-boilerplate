@@ -1,24 +1,66 @@
+.PHONY: run test build lint docker-build docker-up docker-down clean migrate-up migrate-down migrate-status
+
 ## RUN APPLICATION
 run:
-	@echo -e "🚀 Running the application..."
-	@go run *.go
+	@echo "Running the application..."
+	@go run ./cmd/server/
 
 ## RUN TESTS
 test:
-	@echo -e "🔍 Running tests..."
-	@go test -v ./tests/*
+	@echo "Running tests..."
+	@go test -v -tags=all -count=1 ./tests/*
 
-## INSTALL SWAG CLI TOOL & PACKAGES
-install_swag:
-	@echo -e "📥 Installing Swag CLI and dependencies..."
-	@which swag >/dev/null 2>&1 || (echo -e "❌ Swag CLI not found! Installing now..." && go install github.com/swaggo/swag/cmd/swag@latest)
-	@echo -e "🔄 Updating project dependencies for Swag..."
-	@go mod tidy
-	@go mod download
-	@echo -e "✅ Swag installation complete!"
+## BUILD APPLICATION
+build:
+	@echo "Building application..."
+	@go build -o bin/server ./cmd/server/
 
-## GENERATE API DOCUMENTATION
-generate_docs: install_swag
-	@echo -e "📜 Generating API documentation using Swag..."
-	@swag init
-	@echo -e "✅ API documentation generated successfully!"
+## LINT
+lint:
+	@echo "Running linter..."
+	@go vet ./...
+
+## DOCKER BUILD
+docker-build:
+	@echo "Building Docker image..."
+	@docker-compose build
+
+## DOCKER UP
+docker-up:
+	@echo "Starting services..."
+	@docker-compose up -d
+
+## DOCKER DOWN
+docker-down:
+	@echo "Stopping services..."
+	@docker-compose down
+
+## CLEAN
+clean:
+	@echo "Cleaning..."
+	@rm -rf bin/
+	@docker-compose down -v
+
+## MIGRATIONS
+migrate-up:
+	@echo "Running migrations..."
+	@go run ./cmd/migrate/ up
+
+migrate-down:
+	@echo "Rolling back migrations..."
+	@go run ./cmd/migrate/ down
+
+migrate-status:
+	@echo "Checking migration status..."
+	@go run ./cmd/migrate/ status
+
+## DEV (with hot reload - requires air)
+dev:
+	@echo "Starting development server..."
+	@air -c .air.toml
+
+## SWAGGER DOCS (optional)
+generate_docs:
+	@echo "Generating API documentation..."
+	@swag init -d ./cmd/server,./internal
+	@echo "Documentation generated!"

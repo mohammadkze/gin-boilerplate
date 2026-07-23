@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/mohammadkze/gin-boilerplate/internal/config"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
 	_redis "github.com/go-redis/redis/v7"
@@ -12,7 +13,24 @@ import (
 
 var dbConn *sqlx.DB
 
-// Init connects to PostgreSQL using environment variables.
+func NewPostgres(cfg config.DatabaseConfig) (*sqlx.DB, error) {
+	dbinfo := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
+		cfg.Host, cfg.Port, cfg.User, cfg.Password, cfg.Name, cfg.SSLMode)
+
+	return sqlx.Connect("postgres", dbinfo)
+}
+
+func NewRedis(cfg config.RedisConfig) (*_redis.Client, error) {
+	client := _redis.NewClient(&_redis.Options{
+		Addr:     cfg.Addr,
+		Password: cfg.Password,
+		DB:       cfg.DB,
+	})
+
+	_, err := client.Ping().Result()
+	return client, err
+}
+
 func Init() {
 	sslMode := "disable"
 	if os.Getenv("SSL") == "TRUE" {
@@ -35,15 +53,12 @@ func Init() {
 	}
 }
 
-// GetDB returns the sqlx database connection.
 func GetDB() *sqlx.DB {
 	return dbConn
 }
 
-// RedisClient holds the Redis connection.
 var RedisClient *_redis.Client
 
-// InitRedis connects to Redis.
 func InitRedis(selectDB ...int) {
 	var redisHost = os.Getenv("REDIS_HOST")
 	var redisPassword = os.Getenv("REDIS_PASSWORD")
@@ -60,7 +75,6 @@ func InitRedis(selectDB ...int) {
 	})
 }
 
-// GetRedis returns the Redis client.
 func GetRedis() *_redis.Client {
 	return RedisClient
 }
