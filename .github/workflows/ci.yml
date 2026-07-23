@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: golang_gin_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./cmd/server/
+
+      - name: Test
+        run: go test -v -tags=all -count=1 ./tests/...
+        env:
+          ENV: TEST
+          PORT: 9000
+          DB_USER: postgres
+          DB_PASS: postgres
+          DB_NAME: golang_gin_db
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_SSLMODE: disable
+          ACCESS_SECRET: test-access-secret
+          REFRESH_SECRET: test-refresh-secret
+          REDIS_HOST: 127.0.0.1:6379
+          REDIS_PASSWORD: ""
+
+  docker:
+    needs: test
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t gin-boilerplate:${{ github.sha }} .
+
+      - name: Test Docker image
+        run: |
+          docker run -d --name test-app \
+            -p 9000:9000 \
+            --env-file .env.test \
+            gin-boilerplate:${{ github.sha }}
+          sleep 5
+          curl -f http://localhost:9000/ || exit 1
+          docker stop test-app
